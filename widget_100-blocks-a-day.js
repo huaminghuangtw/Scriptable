@@ -43,7 +43,7 @@ async function createWidget() {
         if (i === currentBlockIndex) {
             blocks.push("🩷");
         } else {
-            blocks.push("◼️");
+            blocks.push("◽️");
         }
     }
 
