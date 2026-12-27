@@ -3,23 +3,18 @@
 // icon-color: gray; icon-glyph: smile-wink;
 // 💁‍♂️ https://github.com/huaminghuangtw/Evergreen-Lists
 const CONFIG = {
-  FONT: {
-    NAME: "IowanOldStyle-BoldItalic",
-    SIZE: 20,
-  },
-  MINIMUM_SCALE_FACTOR: 0.1,
-  TEXT_OPACITY: 1,
-  TEXT_COLOR: Color.white(),
+  FONT_SIZE: 20,
 };
 
 const Utils = importModule("Utils");
 const Cache = importModule("Cache");
+const Widget = importModule("Widget");
 
 let cache = new Cache(Script.name());
 
 let randomJournalPrompt = await cache.getOrFetch(fetchRandomJournalPrompt);
 
-let widget = await createWidget(randomJournalPrompt);
+let widget = createWidget(randomJournalPrompt);
 
 config.runsInWidget ? Script.setWidget(widget) : widget.presentMedium();
 
@@ -37,29 +32,19 @@ async function fetchRandomJournalPrompt() {
   );
 
   let reminders = JSON.parse(fileContent).reminders;
-
-  let randomJournalPrompt = Utils.convertMarkdownToPlainText(
-    Utils.getRandomItem(
-      Utils.getRandomItem(
-        reminders.filter(
-          (r) => r.subtasks.length > 0 && !r.flagged,
-        ),
-      ).subtasks,
-    ).name,
+  let candidates = reminders.filter(
+    (r) => r.subtasks.length > 0 && !r.flagged,
   );
+  let reminder = Utils.getRandomItem(candidates);
+  let prompt = Utils.getRandomItem(reminder.subtasks).name;
 
-  return randomJournalPrompt;
+  return Utils.convertMarkdownToPlainText(prompt);
 }
 
-async function createWidget(t) {
-  let widget = new ListWidget();
+function createWidget(t) {
+  let widget = Widget.create();
 
-  let text = widget.addText(t);
-  text.centerAlignText();
-  text.font = new Font(CONFIG.FONT.NAME, CONFIG.FONT.SIZE);
-  text.minimumScaleFactor = CONFIG.MINIMUM_SCALE_FACTOR;
-  text.textOpacity = CONFIG.TEXT_OPACITY;
-  text.textColor = CONFIG.TEXT_COLOR;
+  Widget.addText(widget, t, { size: CONFIG.FONT_SIZE });
 
   return widget;
 }
