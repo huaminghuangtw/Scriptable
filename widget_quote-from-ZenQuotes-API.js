@@ -3,20 +3,11 @@
 // icon-color: gray; icon-glyph: smile-wink;
 const CONFIG = {
   QUOTE: {
-    FONT: {
-      NAME: "IowanOldStyle-BoldItalic",
-      SIZE: 22,
-    },
-    MINIMUM_SCALE_FACTOR: 0.1,
-    TEXT_OPACITY: 1,
-    TEXT_COLOR: Color.white(),
+    FONT_SIZE: 22,
   },
   AUTHOR: {
-    FONT: {
-      NAME: "Avenir Next",
-      SIZE: 14,
-    },
-    MINIMUM_SCALE_FACTOR: 0.1,
+    FONT_NAME: "Avenir Next",
+    FONT_SIZE: 14,
     TEXT_OPACITY: 0.8,
     TEXT_COLOR: Color.gray(),
   },
@@ -24,12 +15,13 @@ const CONFIG = {
 };
 
 const Cache = importModule("Cache");
+const Widget = importModule("Widget");
 
 let cache = new Cache(Script.name());
 
 let quote = await cache.getOrFetch(fetchQuote);
 
-let widget = await createWidget(quote);
+let widget = createWidget(quote);
 
 config.runsInWidget ? Script.setWidget(widget) : widget.presentMedium();
 
@@ -51,25 +43,22 @@ async function fetchQuote() {
   };
 }
 
-async function createWidget(quote) {
-  let widget = new ListWidget();
+function createWidget(quote) {
+  let widget = Widget.create();
 
-  let q = widget.addText(quote.q);
-  q.centerAlignText();
-  q.font = new Font(CONFIG.QUOTE.FONT.NAME, CONFIG.QUOTE.FONT.SIZE);
-  q.minimumScaleFactor = CONFIG.QUOTE.MINIMUM_SCALE_FACTOR;
-  q.textOpacity = CONFIG.QUOTE.TEXT_OPACITY;
-  q.textColor = CONFIG.QUOTE.TEXT_COLOR;
+  let hasAuthor = quote.a !== "Unknown";
 
-  if (quote.a !== "Unknown") {
+  Widget.addText(widget, quote.q, { size: CONFIG.QUOTE.FONT_SIZE });
+
+  if (hasAuthor) {
     widget.addSpacer(CONFIG.SPACER);
 
-    let a = widget.addText(quote.a);
-    a.centerAlignText();
-    a.font = new Font(CONFIG.AUTHOR.FONT.NAME, CONFIG.AUTHOR.FONT.SIZE);
-    a.minimumScaleFactor = CONFIG.AUTHOR.MINIMUM_SCALE_FACTOR;
-    a.textOpacity = CONFIG.AUTHOR.TEXT_OPACITY;
-    a.textColor = CONFIG.AUTHOR.TEXT_COLOR;
+    Widget.addText(widget, quote.a, {
+      font: CONFIG.AUTHOR.FONT_NAME,
+      size: CONFIG.AUTHOR.FONT_SIZE,
+      opacity: CONFIG.AUTHOR.TEXT_OPACITY,
+      color: CONFIG.AUTHOR.TEXT_COLOR,
+    });
   }
 
   // 👉 Download this shortcut: https://shortcutomation.com/add-to-inbox
@@ -77,7 +66,7 @@ async function createWidget(quote) {
     `shortcuts://run-shortcut?` +
     `name=${encodeURIComponent("📥 Add to Inbox")}&` +
     `input=${encodeURIComponent(
-      quote.a !== "Unknown"
+      hasAuthor
         ? `“${quote.q.trim()}” — ${quote.a.trim()}`
         : `“${quote.q.trim()}”`,
     )}`;
