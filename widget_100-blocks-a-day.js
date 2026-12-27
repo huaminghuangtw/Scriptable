@@ -2,15 +2,16 @@
 // These must be at the very top of the file. Do not edit.
 // icon-color: gray; icon-glyph: smile-wink;
 // 💡 Inspired by: https://waitbutwhy.com/2016/10/100-blocks-day.html
+const Widget = importModule("Widget");
+
 const CONFIG = {
     startTime: "04:30",
     endTime: "20:30",
     totalBlocks: 55,
 };
 
-async function createWidget() {
-    let widget = new ListWidget();
-    widget.backgroundColor = Color.black();
+function createWidget() {
+    let widget = Widget.create();
     widget.useDefaultPadding();
 
     let now = new Date();
@@ -35,7 +36,7 @@ async function createWidget() {
     }
 
     let blockDuration = totalAwakeMinutes / CONFIG.totalBlocks;
-    
+
     let currentBlockIndex = Math.floor(currentMinutes / blockDuration);
 
     let blocks = [];
@@ -49,11 +50,11 @@ async function createWidget() {
 
     let text = widget.addText(blocks.join(" "));
     text.centerAlignText();
-    
+
     return widget;
 }
 
-let widget = await createWidget();
+let widget = createWidget();
 
 config.runsInWidget ? Script.setWidget(widget) : widget.presentMedium();
 
