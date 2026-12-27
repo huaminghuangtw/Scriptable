@@ -2,15 +2,12 @@
 // These must be at the very top of the file. Do not edit.
 // icon-color: gray; icon-glyph: smile-wink;
 // 💁‍♂️ https://shortcutomation.com/death-clock
+const Widget = importModule("Widget");
+
 const CONFIG = {
   DATE_OF_BIRTH: "1996-05-01",
   LIFE_EXPECTANCY: 94,
-  FONT: {
-    NAME: "IowanOldStyle-BoldItalic",
-    SIZE: 24,
-  },
-  TEXT_OPACITY: 1.0,
-  TEXT_COLOR: Color.white(),
+  FONT_SIZE: 24,
 };
 
 const ISO = new DateFormatter();
@@ -28,23 +25,27 @@ const expiryDate = addDays(birth, totalDays);
 const remainingDays = daysBetween(now, expiryDate);
 const percentageLeft = (remainingDays / totalDays) * 100;
 
-const widget = new ListWidget();
+const widget = Widget.create();
 
 const stack = widget.addStack();
 stack.layoutVertically();
 
 const heart = "❥";
 
-const line1 = addStyledText(
-  stack,
-  `${heart} I’m ${formatNumber(ageYears, 2)} years old`,
-);
+Widget.addText(stack, `${heart} I’m ${ageYears.toFixed(2)} years old`, {
+  size: CONFIG.FONT_SIZE,
+  alignment: "left",
+});
 
 stack.addSpacer(6);
 
-const line2 = addStyledText(
+Widget.addText(
   stack,
-  `${heart} My life is ${formatNumber(percentageLeft, 3)}% left`,
+  `${heart} My life is ${percentageLeft.toFixed(3)}% left`,
+  {
+    size: CONFIG.FONT_SIZE,
+    alignment: "left",
+  },
 );
 
 config.runsInWidget ? Script.setWidget(widget) : widget.presentMedium();
@@ -64,16 +65,4 @@ function addDays(date, days) {
   const d = new Date(date);
   d.setDate(d.getDate() + Math.round(days));
   return d;
-}
-
-function formatNumber(num, decimals) {
-  return Number(num).toFixed(decimals);
-}
-
-function addStyledText(stack, str) {
-  const t = stack.addText(str);
-  t.leftAlignText();
-  t.font = new Font(CONFIG.FONT.NAME, CONFIG.FONT.SIZE);
-  t.textOpacity = CONFIG.TEXT_OPACITY;
-  t.textColor = CONFIG.TEXT_COLOR;
 }
