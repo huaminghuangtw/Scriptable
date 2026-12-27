@@ -3,23 +3,18 @@
 // icon-color: gray; icon-glyph: smile-wink;
 // 💁‍♂️ https://github.com/huaminghuangtw/Dear-Today-Me
 const CONFIG = {
-  FONT: {
-    NAME: "IowanOldStyle-BoldItalic",
-    SIZE: 18,
-  },
-  MINIMUM_SCALE_FACTOR: 0.1,
-  TEXT_OPACITY: 1,
-  TEXT_COLOR: Color.white(),
+  FONT_SIZE: 18,
 };
 
 const Utils = importModule("Utils");
 const Cache = importModule("Cache");
+const Widget = importModule("Widget");
 
 let cache = new Cache(Script.name());
 
 let randomParagraph = await cache.getOrFetch(fetchRandomParagraph);
 
-let widget = await createWidget(randomParagraph);
+let widget = createWidget(randomParagraph);
 
 config.runsInWidget ? Script.setWidget(widget) : widget.presentLarge();
 
@@ -41,10 +36,9 @@ async function fetchRandomParagraph() {
   let selectedParagraphs = allParagraphs.slice(2, allParagraphs.length - 2);
 
   let i = Utils.getRandomIndex(selectedParagraphs.length - 1);
-  let j = i + 1;
 
   let first = Utils.convertMarkdownToPlainText(selectedParagraphs[i]).trim();
-  let second = Utils.convertMarkdownToPlainText(selectedParagraphs[j]).trim();
+  let second = Utils.convertMarkdownToPlainText(selectedParagraphs[i + 1]).trim();
 
   return {
     text: first + " " + second,
@@ -54,15 +48,10 @@ async function fetchRandomParagraph() {
   };
 }
 
-async function createWidget(t) {
-  let widget = new ListWidget();
+function createWidget(t) {
+  let widget = Widget.create();
 
-  let text = widget.addText(t.text);
-  text.centerAlignText();
-  text.font = new Font(CONFIG.FONT.NAME, CONFIG.FONT.SIZE);
-  text.minimumScaleFactor = CONFIG.MINIMUM_SCALE_FACTOR;
-  text.textOpacity = CONFIG.TEXT_OPACITY;
-  text.textColor = CONFIG.TEXT_COLOR;
+  Widget.addText(widget, t.text, { size: CONFIG.FONT_SIZE });
 
   widget.url = `https://github.com/huaminghuangtw/Dear-Today-Me/blob/main/index.md?plain=1#L${t.lineNumber}`;
 
