@@ -1,6 +1,6 @@
 // Variables used by Scriptable.
 // These must be at the very top of the file. Do not edit.
-// icon-color: teal; icon-glyph: magic;
+// icon-color: deep-blue; icon-glyph: magic;
 function getRandomItem(arr) {
     return arr[Math.floor(Math.random() * arr.length)];
 }
