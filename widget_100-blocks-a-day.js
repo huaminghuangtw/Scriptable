@@ -7,7 +7,7 @@ const Widget = importModule("Widget");
 const CONFIG = {
     startTime: "04:30",
     endTime: "20:30",
-    totalBlocks: 55,
+    totalBlocks: 50,
 };
 
 function createWidget() {
@@ -42,7 +42,7 @@ function createWidget() {
     let blocks = [];
     for (let i = 0; i < CONFIG.totalBlocks; i++) {
         if (i === currentBlockIndex) {
-            blocks.push("🩷");
+            blocks.push("❤️");
         } else {
             blocks.push("◽️");
         }
